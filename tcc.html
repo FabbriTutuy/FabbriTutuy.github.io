@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TCC: Ventilação para Silos | Arthur Fabbri</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <style>
+    .tag { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 2px 12px; }
+    .py { background: #facc15; color: #1e293b; }
+    .cpp { background: #a78bfa; color: #1e1b4b; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+    main { max-width: 820px; margin: auto; padding: 32px 20px; }
+    h2 { margin-top: 44px; color: #38bdf8; }
+    a { color: #38bdf8; }
+    figure { margin: 20px 0; }
+    img { width: 100%; border-radius: 12px; }
+    figcaption { color: #94a3b8; font-size: .9rem; }
+    pre { border-radius: 12px; overflow-x: auto; font-size: .85rem; line-height: 1.5; background: #282c34; }
+    pre code { display: block; padding: 16px; }
+    .caixa { background: #1e293b; border-radius: 12px; padding: 16px 20px; }
+    input[type=range] { width: 100%; }
+    #estado { font-size: 1.3rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">← Voltar ao portfólio</a></p>
+  <span class="tag cpp">C++ · Arduino</span>
+  <h1>Sistema automatizado de ventilação para silos</h1>
+  <p>Trabalho de Conclusão de Curso do técnico em Automação Industrial, na ETEC José Martimiano da Silva.</p>
+  <figure>
+    <img src="tcc-prototipo.jpg" alt="Protótipo do silo ligado ao circuito">
+    <figcaption>Protótipo com a simulação de um silo.</figcaption>
+  </figure>
+
+  <h2>O problema</h2>
+  <p>No armazenamento de grãos, o aumento excessivo da temperatura pode comprometer a conservação e favorecer fungos.</p>
+
+  <h2>A solução</h2>
+  <p>Um Arduino lê dois sensores DS18B20. Se qualquer um deles marcar 31 °C ou mais, os dois ventiladores são ligados. Por segurança, eles também ligam se um sensor perder a comunicação.</p>
+  <figure>
+    <img src="tcc-circuito.jpg" alt="Arduino, protoboard, fonte, ventiladores e sensores">
+    <figcaption>Montagem eletrônica.</figcaption>
+  </figure>
+
+  <h2>Componentes</h2>
+  <ul>
+    <li>1 Arduino</li>
+    <li>2 sensores de temperatura DS18B20</li>
+    <li>2 MOSFETs IRLZ44N</li>
+    <li>2 ventiladores de 12 V</li>
+    <li>1 fonte de 12 V, resistores e fios</li>
+  </ul>
+
+  <h2>Simulação</h2>
+  <div class="caixa">
+    <p>Mude as temperaturas e veja a decisão do sistema.</p>
+    <label>Sensor 1: <b id="v1"></b> °C<input type="range" id="s1" min="20" max="45" step="0.5" value="25"></label>
+    <label>Sensor 2: <b id="v2"></b> °C<input type="range" id="s2" min="20" max="45" step="0.5" value="25"></label>
+    <p id="estado" aria-live="polite"></p>
+  </div>
+
+  <h2>Código-fonte</h2>
+  <pre><code class="language-cpp">
+#include &lt;OneWire.h&gt;
+#include &lt;DallasTemperature.h&gt;
+
+// Sensores de temperatura
+OneWire oneWire1(2);
+OneWire oneWire2(3);
+
+DallasTemperature sensor1(&amp;oneWire1);
+DallasTemperature sensor2(&amp;oneWire2);
+
+// Controle dos MOSFETs
+const int MOSFET_1 = 6;
+const int MOSFET_2 = 7;
+
+// Temperatura limite
+const float TEMPERATURA_LIMITE = 31.0;
+
+void setup() {
+  Serial.begin(9600);
+
+  sensor1.begin();
+  sensor2.begin();
+
+  pinMode(MOSFET_1, OUTPUT);
+  pinMode(MOSFET_2, OUTPUT);
+
+  digitalWrite(MOSFET_1, LOW);
+  digitalWrite(MOSFET_2, LOW);
+
+  Serial.println(&quot;Sistema de ventilacao iniciado!&quot;);
+}
+
+void loop() {
+
+  // Solicita a leitura dos sensores
+  sensor1.requestTemperatures();
+  sensor2.requestTemperatures();
+
+  float temperatura1 = sensor1.getTempCByIndex(0);
+  float temperatura2 = sensor2.getTempCByIndex(0);
+
+  // Exibe as temperaturas
+  Serial.print(&quot;Sensor 1: &quot;);
+  Serial.print(temperatura1);
+  Serial.print(&quot; C | Sensor 2: &quot;);
+  Serial.print(temperatura2);
+  Serial.println(&quot; C&quot;);
+
+  // Verifica erros de comunicação
+  bool erroSensor =
+    temperatura1 == DEVICE_DISCONNECTED_C ||
+    temperatura2 == DEVICE_DISCONNECTED_C;
+
+  // Se algum sensor atingir 31°C ou apresentar erro,
+  // liga as duas ventoinhas
+  if (temperatura1 &gt;= TEMPERATURA_LIMITE ||
+      temperatura2 &gt;= TEMPERATURA_LIMITE ||
+      erroSensor) {
+
+    digitalWrite(MOSFET_1, HIGH);
+    digitalWrite(MOSFET_2, HIGH);
+
+    Serial.println(&quot;VENTILACAO LIGADA!&quot;);
+
+  } else {
+
+    digitalWrite(MOSFET_1, LOW);
+    digitalWrite(MOSFET_2, LOW);
+
+    Serial.println(&quot;VENTILACAO DESLIGADA!&quot;);
+  }
+
+  delay(1000);
+}
+</code></pre>
+</main>
+<script>
+  function atualizar() {
+    const t1 = Number(document.getElementById("s1").value);
+    const t2 = Number(document.getElementById("s2").value);
+    document.getElementById("v1").textContent = t1;
+    document.getElementById("v2").textContent = t2;
+    const ligada = t1 >= 31 || t2 >= 31;
+    const estado = document.getElementById("estado");
+    estado.textContent = ligada ? "VENTILAÇÃO LIGADA" : "VENTILAÇÃO DESLIGADA";
+    estado.style.color = ligada ? "#4ade80" : "#94a3b8";
+  }
+  document.getElementById("s1").addEventListener("input", atualizar);
+  document.getElementById("s2").addEventListener("input", atualizar);
+  atualizar();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>if (window.hljs) hljs.highlightAll();</script>
+</body>
+</html>

@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
   <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
   <style>
+    .tag { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 2px 12px; }
+    .py { background: #facc15; color: #1e293b; }
+    .cpp { background: #a78bfa; color: #1e1b4b; }
+    img { max-width: 100%; border-radius: 8px; }
     input, select, button { font: inherit; padding: 8px 10px; margin: 4px 0; border-radius: 8px; border: 1px solid #475569; }
     button { background: #38bdf8; color: #0f172a; cursor: pointer; }
     button:disabled { opacity: .5; cursor: wait; }
@@ -23,11 +27,19 @@
   <h1>Arthur Fabbri</h1>
   <p>Estudante de programação e automação industrial. Programo principalmente em Python.</p>
 
-  <h2>Projetos</h2>
+  <h2>Destaque: meu TCC</h2>
+  <div class="projeto">
+    <h3>Ventilação automatizada para silos <span class="tag cpp">C++ · Arduino</span></h3>
+    <img src="tcc-prototipo.jpg" alt="Protótipo do silo ligado ao circuito com Arduino">
+    <p>Protótipo que mede a temperatura em dois pontos e liga a ventilação automaticamente.</p>
+    <p><a href="tcc.html">Ver o projeto completo →</a></p>
+  </div>
+
+  <h2>Projetos em Python</h2>
   <p id="status">Carregando o Python no seu navegador...</p>
 
   <div class="projeto">
-    <h3>Calculadora</h3>
+    <h3>Calculadora <span class="tag py">Python</span></h3>
     <p>Calculadora em Python com cinco operações e validação de entrada. Teste abaixo.</p>
     <input id="num1" inputmode="decimal" placeholder="Primeiro número" aria-label="Primeiro número">
     <select id="operacao" aria-label="Operação">
@@ -43,7 +55,7 @@
   </div>
 
   <div class="projeto">
-    <h3>Bot de mensagens para WhatsApp</h3>
+    <h3>Bot de mensagens para WhatsApp <span class="tag py">Python</span></h3>
     <p>Lê clientes de uma planilha (openpyxl) e envia lembretes de vencimento pelo WhatsApp Web (pyautogui).</p>
     <p><strong>Simulação:</strong> nada é enviado. Use dados fictícios.</p>
     <input id="nome" placeholder="Nome do cliente" aria-label="Nome do cliente">

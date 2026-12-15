@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arthur Fabbri | Portfólio</title>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
+  <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
   <style>
+    input, select, button { font: inherit; padding: 8px 10px; margin: 4px 0; border-radius: 8px; border: 1px solid #475569; }
+    button { background: #38bdf8; color: #0f172a; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
     body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
     main { max-width: 760px; margin: auto; padding: 40px 20px; }
     h1 { font-size: 2.4rem; margin: 0; }
@@ -19,17 +24,32 @@
   <p>Estudante de programação e automação industrial. Programo principalmente em Python.</p>
 
   <h2>Projetos</h2>
+  <p id="status">Carregando o Python no seu navegador...</p>
+
   <div class="projeto">
     <h3>Calculadora</h3>
-    <p>Calculadora feita em Python.</p>
+    <p>Calculadora em Python com cinco operações e validação de entrada. Teste abaixo.</p>
+    <input id="num1" inputmode="decimal" placeholder="Primeiro número" aria-label="Primeiro número">
+    <select id="operacao" aria-label="Operação">
+      <option value="soma">+</option>
+      <option value="subtracao">-</option>
+      <option value="multiplicacao">x</option>
+      <option value="divisao">/</option>
+      <option value="potenciacao">^</option>
+    </select>
+    <input id="num2" inputmode="decimal" placeholder="Segundo número" aria-label="Segundo número">
+    <button id="calcular" disabled>Calcular</button>
+    <p id="resultado" aria-live="polite"></p>
   </div>
+
   <div class="projeto">
-    <h3>Conversor de Moedas</h3>
-    <p>Programa em Python para converter valores entre moedas.</p>
-  </div>
-  <div class="projeto">
-    <h3>Criador de Senha</h3>
-    <p>Gerador de senhas feito em Python.</p>
+    <h3>Bot de mensagens para WhatsApp</h3>
+    <p>Lê clientes de uma planilha (openpyxl) e envia lembretes de vencimento pelo WhatsApp Web (pyautogui).</p>
+    <p><strong>Simulação:</strong> nada é enviado. Use dados fictícios.</p>
+    <input id="nome" placeholder="Nome do cliente" aria-label="Nome do cliente">
+    <input id="vencimento" type="date" aria-label="Data de vencimento">
+    <button id="gerar" disabled>Gerar mensagem</button>
+    <p id="mensagem" aria-live="polite"></p>
   </div>
   <p><a href="https://github.com/FabbriTutuy/Projetos-Pessoais---Python-">Ver o código no GitHub</a></p>
 
@@ -37,5 +57,85 @@
   <p><a href="https://github.com/FabbriTutuy">GitHub</a> ·
      <a href="mailto:arthurfabbri2406@gmail.com">arthurfabbri2406@gmail.com</a></p>
 </main>
+<script type="py">
+from datetime import date
+from pyscript import document, when
+
+
+def soma(a, b):
+    return a + b
+
+
+def subtracao(a, b):
+    return a - b
+
+
+def multiplicacao(a, b):
+    return a * b
+
+
+def divisao(a, b):
+    if b == 0:
+        return "Não é possível efetuar essa divisão"
+    return a / b
+
+
+def potenciacao(a, b):
+    return a ** b
+
+
+OPERACOES = {
+    "soma": soma,
+    "subtracao": subtracao,
+    "multiplicacao": multiplicacao,
+    "divisao": divisao,
+    "potenciacao": potenciacao,
+}
+
+
+def elemento(nome):
+    return document.getElementById(nome)
+
+
+def ler_numero(nome):
+    return float(elemento(nome).value.replace(",", "."))
+
+
+@when("click", "#calcular")
+def calcular(event):
+    saida = elemento("resultado")
+    try:
+        a, b = ler_numero("num1"), ler_numero("num2")
+    except ValueError:
+        saida.textContent = "Entrada inválida. Digite dois números."
+        return
+    try:
+        resultado = OPERACOES[elemento("operacao").value](a, b)
+    except (ZeroDivisionError, OverflowError):
+        resultado = "Não é possível efetuar essa conta"
+    if isinstance(resultado, complex):
+        resultado = "O resultado não é um número real"
+    saida.textContent = f"Resultado: {resultado}"
+
+
+@when("click", "#gerar")
+def gerar(event):
+    nome = elemento("nome").value.strip()
+    vencimento = elemento("vencimento").value
+    saida = elemento("mensagem")
+    if not nome or not vencimento:
+        saida.textContent = "Preencha o nome e a data."
+        return
+    data = date.fromisoformat(vencimento).strftime("%d/%m/%Y")
+    saida.textContent = (
+        f"Olá {nome} seu boleto vence no dia {data}. "
+        "Favor pagar no link https://www.link_do_pagamento.com"
+    )
+
+
+elemento("calcular").disabled = False
+elemento("gerar").disabled = False
+elemento("status").textContent = "Demonstrações prontas."
+</script>
 </body>
 </html>

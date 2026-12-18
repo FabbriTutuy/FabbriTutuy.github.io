@@ -7,6 +7,13 @@
   <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
   <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
   <style>
+    details.codigo { margin: 10px 0 14px; }
+    details.codigo summary { cursor: pointer; color: #94a3b8; font-size: .85rem; width: fit-content; list-style: none; }
+    details.codigo summary::-webkit-details-marker { display: none; }
+    details.codigo summary::before { content: "▸ "; }
+    details.codigo[open] summary::before { content: "▾ "; }
+    details.codigo summary:hover { color: #38bdf8; }
+    details.codigo pre { background: #0b1220; border-radius: 10px; padding: 14px; overflow-x: auto; font-size: .8rem; line-height: 1.5; max-height: 460px; }
     .tag { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 2px 12px; }
     .py { background: #facc15; color: #1e293b; }
     .cpp { background: #a78bfa; color: #1e1b4b; }
@@ -21,6 +28,7 @@
     a { color: #38bdf8; }
     .projeto { background: #1e293b; border-radius: 12px; padding: 4px 20px; margin-bottom: 16px; }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 </head>
 <body>
 <main>
@@ -52,6 +60,122 @@
     <input id="num2" inputmode="decimal" placeholder="Segundo número" aria-label="Segundo número">
     <button id="calcular" disabled>Calcular</button>
     <p id="resultado" aria-live="polite"></p>
+    <details class="codigo">
+      <summary>&lt;/&gt; Ver código Python (versão de terminal)</summary>
+      <pre><code class="language-python"># IMPORTS
+
+import time
+
+# FUNÇÕES E VARIÁVEIS
+
+def soma(a, b):
+    &quot;&quot;&quot;Retorna a soma de a e b.&quot;&quot;&quot;
+    return a + b
+
+def subtracao(a, b):
+    &quot;&quot;&quot;Retorna a subtração de a e b.&quot;&quot;&quot;
+    return a - b
+
+def multiplicacao(a, b):
+    &quot;&quot;&quot;Retorna a multiplicação de a e b.&quot;&quot;&quot;
+    return a * b
+
+def divisao(a, b):
+    &quot;&quot;&quot;Retorna a divisão de a por b, se b não for zero.&quot;&quot;&quot;
+    if b == 0:
+        return &quot;Não é possível efetuar essa divisão&quot;
+    else:
+        return a / b
+
+def potenciacao(a, b):
+    &quot;&quot;&quot;Retorna a potenciação de a elevado a b.&quot;&quot;&quot;
+    return a ** b
+
+def obter_numero(mensagem):
+    &quot;&quot;&quot;Obtém um número do usuário com validação.&quot;&quot;&quot;
+    while True:
+        try:
+            return float(input(mensagem))
+        except ValueError:
+            print(&quot;Entrada inválida. Por favor, digite um número.&quot;)
+
+def menu():
+    &quot;&quot;&quot;Exibe o menu da calculadora.&quot;&quot;&quot;
+    print(&quot;\nCalculadora&quot;)
+    print(&quot;[1] Soma&quot;)
+    print(&quot;[2] Subtração&quot;)
+    print(&quot;[3] Multiplicação&quot;)
+    print(&quot;[4] Divisão&quot;)
+    print(&quot;[5] Potenciação&quot;)
+    print(&quot;[6] Sair do programa&quot;)
+
+# PARTE FUNCIONAL DA CALCULADORA
+
+total_de_contas = 0
+contas_de_subtracao = 0
+contas_de_adicao = 0
+contas_de_multiplicacao = 0
+contas_de_divisao = 0
+contas_de_potenciacao = 0
+
+while True:
+    time.sleep(1.2)
+    menu()
+    try:
+        opcao = int(input(&quot;Qual função você deseja acessar: &quot;))
+    except ValueError:
+        print(&quot;Isso não é um número&quot;)
+        continue
+
+    if opcao == 6:
+        break
+
+    if opcao in [1, 2, 3, 4, 5]:
+        num1 = obter_numero(&quot;Digite o primeiro número: &quot;)
+        num2 = obter_numero(&quot;Digite o segundo número: &quot;)
+
+        if opcao == 1:
+            resultado = soma(num1, num2)
+            print(f&quot;A soma de {num1} + {num2} é {resultado}&quot;)
+            contas_de_adicao += 1
+
+        elif opcao == 2:
+            resultado = subtracao(num1, num2)
+            print(f&quot;A subtração de {num1} - {num2} é {resultado}&quot;)
+            contas_de_subtracao += 1
+
+        elif opcao == 3:
+            resultado = multiplicacao(num1, num2)
+            print(f&quot;A multiplicação de {num1} x {num2} é {resultado}&quot;)
+            contas_de_multiplicacao += 1
+
+        elif opcao == 4:
+            resultado = divisao(num1, num2)
+            print(f&quot;A divisão de {num1} / {num2} é {resultado}&quot;)
+            contas_de_divisao += 1
+
+        elif opcao == 5:
+            resultado = potenciacao(num1, num2)
+            print(f&quot;A potenciação de {num1} ^ {num2} é {resultado}&quot;)
+            contas_de_potenciacao += 1
+
+        total_de_contas += 1
+
+    else:
+        print(&quot;ERROR... Essa operação não existe. Tente novamente!&quot;)
+
+# Exibição do resumo
+print(f&quot;&quot;&quot;Você fez um total de {total_de_contas} contas até agora.
+=-=-=-=-=-=-=-=-=SENDO ELAS: =-=-=-=-=-=-=-=-=
+Um total de {contas_de_adicao} de adição
+Um total de {contas_de_subtracao} de subtração
+Um total de {contas_de_multiplicacao} de multiplicação
+Um total de {contas_de_divisao} de divisão
+Um total de {contas_de_potenciacao} de potenciação
+
+OBRIGADO VOLTE SEMPRE :) &quot;&quot;&quot;)
+</code></pre>
+    </details>
   </div>
 
   <div class="projeto">
@@ -62,6 +186,51 @@
     <input id="vencimento" type="date" aria-label="Data de vencimento">
     <button id="gerar" disabled>Gerar mensagem</button>
     <p id="mensagem" aria-live="polite"></p>
+    <details class="codigo">
+      <summary>&lt;/&gt; Ver código Python</summary>
+      <pre><code class="language-python"># Bot de mensagens automaticas no Whatsapp
+# TODOS OS NÚMEROS DE TELEFONE SÃO FICTÍCIOS
+
+import openpyxl
+from urllib.parse import quote
+import webbrowser
+from time import sleep
+import pyautogui
+import os
+
+webbrowser.open(&#x27;https://web.whatsapp.com/&#x27;)
+sleep(30)
+
+# Ler planilha e guardar informações sobre nome, telefone e data de vencimento
+workbook = openpyxl.load_workbook(&#x27;clientes.xlsx&#x27;)
+pagina_clientes = workbook[&#x27;Sheet1&#x27;]
+
+for linha in pagina_clientes.iter_rows(min_row=2):
+    # nome, telefone, vencimento
+    nome = linha[0].value
+    telefone = linha[1].value
+    vencimento = linha[2].value
+
+    mensagem = f&#x27;Olá {nome} seu boleto vence no dia {vencimento.strftime(&quot;%d/%m/%Y&quot;)}. Favor pagar no link https://www.link_do_pagamento.com&#x27;
+
+    # Criar links personalizados do whatsapp e enviar mensagens para cada cliente
+    # com base nos dados da planilha
+    try:
+        link_mensagem_whatsapp = f&#x27;https://web.whatsapp.com/send?phone={telefone}&amp;text={quote(mensagem)}&#x27;
+        webbrowser.open(link_mensagem_whatsapp)
+        sleep(10)
+        seta = pyautogui.locateCenterOnScreen(&#x27;seta.png&#x27;)
+        sleep(2)
+        pyautogui.click(seta[0],seta[1])
+        sleep(2)
+        pyautogui.hotkey(&#x27;ctrl&#x27;,&#x27;w&#x27;)
+        sleep(2)
+    except:
+        print(f&#x27;Não foi possível enviar mensagem para {nome}&#x27;)
+        with open(&#x27;erros.csv&#x27;,&#x27;a&#x27;,newline=&#x27;&#x27;,encoding=&#x27;utf-8&#x27;) as arquivo:
+            arquivo.write(f&#x27;{nome},{telefone}{os.linesep}&#x27;)
+</code></pre>
+    </details>
   </div>
   <p><a href="https://github.com/FabbriTutuy/Projetos-Pessoais---Python-">Ver o código no GitHub</a></p>
 
@@ -149,5 +318,7 @@ elemento("calcular").disabled = False
 elemento("gerar").disabled = False
 elemento("status").textContent = "Demonstrações prontas."
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>if (window.hljs) hljs.highlightAll();</script>
 </body>
 </html>
